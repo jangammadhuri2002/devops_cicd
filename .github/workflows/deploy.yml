@@ -1,4 +1,4 @@
-name: Build & Deploy to Azure App Service (ACR)
+name: Build & Deploy to Azure Container Apps (ACR)
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 env:
   AZURE_RESOURCE_GROUP: rg-devops-demo
   ACR_NAME: acrdemoreactapp          # Must be globally unique, lowercase alphanumeric
-  APP_SERVICE_NAME: app-devops-demo  # Must be globally unique
+  CONTAINER_APP_NAME: devops-cicd-app
   IMAGE_NAME: devops-demo-react
 
 jobs:
@@ -36,12 +36,13 @@ jobs:
 
       - name: Build and push Docker image to ACR
         run: |
-          IMAGE_TAG=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          IMAGE_TAG=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
           docker build -t $IMAGE_TAG .
           docker push $IMAGE_TAG
 
-      # - name: Deploy to Azure App Service
-      #   uses: azure/webapps-deploy@v3
-      #   with:
-      #     app-name: ${{ env.APP_SERVICE_NAME }}
-      #     images: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+      - name: Deploy to Azure Container Apps
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          resourceGroup: ${{ env.AZURE_RESOURCE_GROUP }}
+          containerAppName: ${{ env.CONTAINER_APP_NAME }}
+          imageToDeploy: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
