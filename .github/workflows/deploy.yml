@@ -10,12 +10,6 @@ permissions:
   id-token: write   # Required for Azure OIDC federated login
   contents: read
 
-env:
-  AZURE_RESOURCE_GROUP: rg-devops-demo
-  ACR_NAME: acrdemoreactapp          # Must be globally unique, lowercase alphanumeric
-  CONTAINER_APP_NAME: devops-cicd-app
-  IMAGE_NAME: devops-demo-react
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -32,17 +26,17 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Log in to Azure Container Registry
-        run: az acr login --name ${{ env.ACR_NAME }}
+        run: az acr login --name ${{ vars.ACR_NAME }}
 
       - name: Build and push Docker image to ACR
         run: |
-          IMAGE_TAG=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
+          IMAGE_TAG=${{ vars.ACR_NAME }}.azurecr.io/${{ vars.IMAGE_NAME }}:latest
           docker build -t $IMAGE_TAG .
           docker push $IMAGE_TAG
 
       - name: Deploy to Azure Container Apps
         uses: azure/container-apps-deploy-action@v2
         with:
-          resourceGroup: ${{ env.AZURE_RESOURCE_GROUP }}
-          containerAppName: ${{ env.CONTAINER_APP_NAME }}
-          imageToDeploy: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
+          resourceGroup: ${{ vars.AZURE_RESOURCE_GROUP }}
+          containerAppName: ${{ vars.CONTAINER_APP_NAME }}
+          imageToDeploy: ${{ vars.ACR_NAME }}.azurecr.io/${{ vars.IMAGE_NAME }}:latest
