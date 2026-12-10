@@ -19,6 +19,7 @@ import {
   Eye,
   EyeOff,
   Upload,
+  Download,
 } from 'lucide-react';
 
 const INITIAL_STAGES = [
@@ -364,7 +365,7 @@ export default function App() {
                 <Upload size={14} /> Add
               </button>
             </div>
-            <div className="mono" style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+            <div className="mono" style={{ fontSize: '0.78rem', color: '#94a3b8', marginBottom: '0.75rem' }}>
               {blobFiles.map((f, i) => (
                 <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.25rem 0' }}>
                   <span>{f.name}</span>
@@ -372,6 +373,14 @@ export default function App() {
                 </div>
               ))}
             </div>
+            <a
+              href="https://devopssessionsa.blob.core.windows.net/handouts/DevOps_Demo_Presentation.pptx"
+              target="_blank"
+              rel="noreferrer"
+              style={{ ...styles.secondaryBtn, textDecoration: 'none', gap: '0.4rem', fontSize: '0.8rem', padding: '0.45rem 0.8rem', width: '100%' }}
+            >
+              <Download size={14} /> Download Session Slides (Blob)
+            </a>
           </div>
         </section>
 
