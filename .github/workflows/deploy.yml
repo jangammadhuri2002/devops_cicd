@@ -40,3 +40,6 @@ jobs:
           resourceGroup: ${{ vars.AZURE_RESOURCE_GROUP }}
           containerAppName: ${{ vars.CONTAINER_APP_NAME }}
           imageToDeploy: ${{ vars.ACR_NAME }}.azurecr.io/${{ vars.IMAGE_NAME }}:latest
+
+      - name: Restart Azure Container App
+        run: az containerapp restart --name ${{ vars.CONTAINER_APP_NAME }} --resource-group ${{ vars.AZURE_RESOURCE_GROUP }}
