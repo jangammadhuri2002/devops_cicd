@@ -169,13 +169,13 @@ export default function App() {
           <h1 style={styles.title}>
             Hi Interns!{' '}
             <span style={styles.gradientText}>
-              Welcome to the Session
+              Welcome to the DevOps Session
             </span>
           </h1>
-          <p style={styles.subtitle}>
+          {/* <p style={styles.subtitle}>
             Explore how modern teams ship software faster and more reliably—from
             code commit to containerized production deployments.
-          </p>
+          </p> */}
 
           {/* Quick Metrics Bar */}
           <div style={styles.metricsGrid}>
