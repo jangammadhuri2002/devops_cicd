@@ -42,4 +42,6 @@ jobs:
           imageToDeploy: ${{ vars.ACR_NAME }}.azurecr.io/${{ vars.IMAGE_NAME }}:latest
 
       - name: Restart Azure Container App
-        run: az containerapp restart --name ${{ vars.CONTAINER_APP_NAME }} --resource-group ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          REVISION=$(az containerapp revision list -n ${{ vars.CONTAINER_APP_NAME }} -g ${{ vars.AZURE_RESOURCE_GROUP }} --query "[0].name" -o tsv)
+          az containerapp revision restart -n ${{ vars.CONTAINER_APP_NAME }} -g ${{ vars.AZURE_RESOURCE_GROUP }} --revision $REVISION
