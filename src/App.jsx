@@ -14,6 +14,11 @@ import {
   Sparkles,
   Server,
   ShieldCheck,
+  KeyRound,
+  Database,
+  Eye,
+  EyeOff,
+  Upload,
 } from 'lucide-react';
 
 const INITIAL_STAGES = [
@@ -83,6 +88,12 @@ export default function App() {
   ]);
   const [isRunning, setIsRunning] = useState(false);
   const [deployCount, setDeployCount] = useState(1);
+  const [showSecret, setShowSecret] = useState(false);
+  const [blobFiles, setBlobFiles] = useState([
+    { name: 'devops-session-slides.pptx', size: '412 KB' },
+    { name: 'dockerfile-cheatsheet.md', size: '4 KB' },
+  ]);
+  const [newBlobName, setNewBlobName] = useState('');
 
   const runPipeline = async () => {
     if (isRunning) return;
@@ -299,6 +310,65 @@ export default function App() {
                 <div key={i} style={styles.logLine}>
                   <span style={{ color: '#64748b', marginRight: 8 }}>$</span>
                   <span>{line}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Azure Key Vault & Blob Storage Demo */}
+        <section style={{ ...styles.topicsGrid, marginTop: '2rem' }}>
+          <div style={styles.card}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
+              <KeyRound size={18} color="#f59e0b" />
+              <h3 style={styles.topicTitle}>Azure Key Vault (Secrets)</h3>
+            </div>
+            <p style={{ ...styles.topicDesc, marginBottom: '0.9rem' }}>
+              Secrets are fetched at runtime via Managed Identity—never hardcoded in Git.
+            </p>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.65rem 0.85rem', borderRadius: '8px', background: '#050810', border: '1px solid rgba(148,163,184,0.16)' }}>
+              <span className="mono" style={{ fontSize: '0.8rem', color: '#e2e8f0' }}>
+                SESSION-KEY: {showSecret ? 'DEVOPS-INTERNS-2026' : '•••••••••••••••••••'}
+              </span>
+              <button
+                onClick={() => setShowSecret((s) => !s)}
+                style={{ background: 'none', border: 'none', color: '#38bdf8', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                title={showSecret ? 'Hide secret' : 'Reveal secret'}
+              >
+                {showSecret ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          <div style={styles.card}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
+              <Database size={18} color="#38bdf8" />
+              <h3 style={styles.topicTitle}>Azure Blob Storage (Handouts)</h3>
+            </div>
+            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
+              <input
+                type="text"
+                value={newBlobName}
+                onChange={(e) => setNewBlobName(e.target.value)}
+                placeholder="e.g. session-notes.txt"
+                style={{ flex: 1, padding: '0.45rem 0.7rem', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.2)', background: '#050810', color: '#f8fafc', fontSize: '0.82rem' }}
+              />
+              <button
+                onClick={() => {
+                  if (!newBlobName.trim()) return;
+                  setBlobFiles((prev) => [...prev, { name: newBlobName.trim(), size: '2 KB' }]);
+                  setNewBlobName('');
+                }}
+                style={{ ...styles.primaryBtn, padding: '0.45rem 0.8rem', fontSize: '0.8rem', cursor: 'pointer' }}
+              >
+                <Upload size={14} /> Add
+              </button>
+            </div>
+            <div className="mono" style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+              {blobFiles.map((f, i) => (
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.25rem 0' }}>
+                  <span>{f.name}</span>
+                  <span>{f.size}</span>
                 </div>
               ))}
             </div>
