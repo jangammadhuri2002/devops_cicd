@@ -172,10 +172,10 @@ export default function App() {
               Welcome to the DevOps Session
             </span>
           </h1>
-          {/* <p style={styles.subtitle}>
+          <p style={styles.subtitle}>
             Explore how modern teams ship software faster and more reliably—from
-            code commit to containerized production deployments.
-          </p> */}
+            code commit to containerized production 
+          </p>
 
           {/* Quick Metrics Bar */}
           <div style={styles.metricsGrid}>
