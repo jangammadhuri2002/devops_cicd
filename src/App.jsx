@@ -174,7 +174,7 @@ export default function App() {
           </h1>
           <p style={styles.subtitle}>
             Explore how modern teams ship software faster and more reliably—from
-            code commit to containerized production deployments !!
+            code commit to containerized production deployments 
           </p>
 
           {/* Quick Metrics Bar */}
