@@ -169,7 +169,7 @@ export default function App() {
           <h1 style={styles.title}>
             Hi Interns!{' '}
             <span style={styles.gradientText}>
-              Welcome to the DevOps Session
+              Welcome to the Session
             </span>
           </h1>
           <p style={styles.subtitle}>
