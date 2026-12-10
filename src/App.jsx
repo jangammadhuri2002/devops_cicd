@@ -16,8 +16,6 @@ import {
   ShieldCheck,
   KeyRound,
   Database,
-  Eye,
-  EyeOff,
   Upload,
   Download,
 } from 'lucide-react';
@@ -89,12 +87,14 @@ export default function App() {
   ]);
   const [isRunning, setIsRunning] = useState(false);
   const [deployCount, setDeployCount] = useState(1);
-  const [showSecret, setShowSecret] = useState(false);
+  const [kvVerified, setKvVerified] = useState(false);
   const [blobFiles, setBlobFiles] = useState([
-    { name: 'devops-session-slides.pptx', size: '412 KB' },
-    { name: 'dockerfile-cheatsheet.md', size: '4 KB' },
+    {
+      name: 'DevOps_Demo_Presentation.pptx',
+      size: '412 KB',
+      url: 'https://devopssessionsa.blob.core.windows.net/handouts/DevOps_Demo_Presentation.pptx',
+    },
   ]);
-  const [newBlobName, setNewBlobName] = useState('');
 
   const runPipeline = async () => {
     if (isRunning) return;
@@ -322,65 +322,65 @@ export default function App() {
           <div style={styles.card}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
               <KeyRound size={18} color="#f59e0b" />
-              <h3 style={styles.topicTitle}>Azure Key Vault (Secrets)</h3>
+              <h3 style={styles.topicTitle}>Azure Key Vault (devopsdemovalut)</h3>
             </div>
             <p style={{ ...styles.topicDesc, marginBottom: '0.9rem' }}>
-              Secrets are fetched at runtime via Managed Identity—never hardcoded in Git.
+              Secrets are loaded securely via Managed Identity and never exposed on screen.
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.65rem 0.85rem', borderRadius: '8px', background: '#050810', border: '1px solid rgba(148,163,184,0.16)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.65rem 0.85rem', borderRadius: '8px', background: '#050810', border: '1px solid rgba(148,163,184,0.16)', marginBottom: '0.75rem' }}>
               <span className="mono" style={{ fontSize: '0.8rem', color: '#e2e8f0' }}>
-                SESSION-KEY: {showSecret ? 'DEVOPS-INTERNS-2026' : '•••••••••••••••••••'}
+                SESSION-KEY: •••••••••••••••• (Masked)
               </span>
-              <button
-                onClick={() => setShowSecret((s) => !s)}
-                style={{ background: 'none', border: 'none', color: '#38bdf8', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                title={showSecret ? 'Hide secret' : 'Reveal secret'}
-              >
-                {showSecret ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
+              {kvVerified && <CheckCircle2 size={16} color="#10b981" />}
             </div>
+            <button
+              onClick={() => setKvVerified(true)}
+              style={{ ...styles.secondaryBtn, width: '100%', fontSize: '0.82rem', gap: '0.4rem' }}
+            >
+              <ShieldCheck size={15} color={kvVerified ? '#10b981' : '#38bdf8'} />
+              {kvVerified ? 'Connected to devopsdemovalut (Secret Active)' : 'Verify Key Vault Secret'}
+            </button>
           </div>
 
           <div style={styles.card}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
               <Database size={18} color="#38bdf8" />
-              <h3 style={styles.topicTitle}>Azure Blob Storage (Handouts)</h3>
+              <h3 style={styles.topicTitle}>Azure Blob Storage (devopssessionsa)</h3>
             </div>
-            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
+            <label
+              style={{ ...styles.primaryBtn, display: 'inline-flex', justifyContent: 'center', width: '100%', padding: '0.5rem 0.85rem', fontSize: '0.82rem', cursor: 'pointer', marginBottom: '0.75rem' }}
+            >
+              <Upload size={14} /> Upload PPT / File
               <input
-                type="text"
-                value={newBlobName}
-                onChange={(e) => setNewBlobName(e.target.value)}
-                placeholder="e.g. session-notes.txt"
-                style={{ flex: 1, padding: '0.45rem 0.7rem', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.2)', background: '#050810', color: '#f8fafc', fontSize: '0.82rem' }}
-              />
-              <button
-                onClick={() => {
-                  if (!newBlobName.trim()) return;
-                  setBlobFiles((prev) => [...prev, { name: newBlobName.trim(), size: '2 KB' }]);
-                  setNewBlobName('');
+                type="file"
+                accept=".ppt,.pptx,.pdf,.md,.txt"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const sizeKb = Math.max(1, Math.round(file.size / 1024));
+                  const url = URL.createObjectURL(file);
+                  setBlobFiles((prev) => [...prev, { name: file.name, size: `${sizeKb} KB`, url }]);
+                  e.target.value = '';
                 }}
-                style={{ ...styles.primaryBtn, padding: '0.45rem 0.8rem', fontSize: '0.8rem', cursor: 'pointer' }}
-              >
-                <Upload size={14} /> Add
-              </button>
-            </div>
-            <div className="mono" style={{ fontSize: '0.78rem', color: '#94a3b8', marginBottom: '0.75rem' }}>
+              />
+            </label>
+            <div className="mono" style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
               {blobFiles.map((f, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.25rem 0' }}>
-                  <span>{f.name}</span>
-                  <span>{f.size}</span>
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.35rem 0', borderBottom: '1px solid rgba(148,163,184,0.08)' }}>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '62%' }}>{f.name}</span>
+                  <a
+                    href={f.url}
+                    download={f.name}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: '#38bdf8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+                  >
+                    <Download size={13} /> {f.size}
+                  </a>
                 </div>
               ))}
             </div>
-            <a
-              href="https://devopssessionsa.blob.core.windows.net/handouts/DevOps_Demo_Presentation.pptx"
-              target="_blank"
-              rel="noreferrer"
-              style={{ ...styles.secondaryBtn, textDecoration: 'none', gap: '0.4rem', fontSize: '0.8rem', padding: '0.45rem 0.8rem', width: '100%' }}
-            >
-              <Download size={14} /> Download Session Slides (Blob)
-            </a>
           </div>
         </section>
 
